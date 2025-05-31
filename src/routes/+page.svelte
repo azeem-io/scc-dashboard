@@ -6,6 +6,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import { MapPin, BarChart3, Users, AlertTriangle } from 'lucide-svelte';
 	import { onMount } from 'svelte';
+	import NavBar from '$lib/components/layout/NavBar.svelte';
 
 	let isMenuOpen = false;
 	let isVisible = false;
@@ -30,6 +31,8 @@
 		content="Connect citizens and city officials to build a better, more responsive smart city."
 	/>
 </svelte:head>
+
+<NavBar user={data.user} />
 
 <!-- 2. Hero Section -->
 <div class="relative bg-gradient-to-b from-sky-50 to-white py-16 sm:py-24">

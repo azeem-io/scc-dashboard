@@ -71,6 +71,7 @@
 		} catch (error) {
 			alert('Error uploading image');
 			console.error(error);
+			toast.error(error.message);
 		} finally {
 			uploading = false;
 		}

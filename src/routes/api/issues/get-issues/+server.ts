@@ -9,13 +9,11 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		return json({ error: 'Unauthorized' }, { status: 401 });
 	}
 
-	// Get query parameters
 	const filterByUser = url.searchParams.get('user') || null;
 	const filterByStatus = url.searchParams.get('status') || null;
 	const filterByDepartment = url.searchParams.get('department') || null;
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
-	// Fetch issues
 	let query = supabase
 		.from('issues')
 		.select(

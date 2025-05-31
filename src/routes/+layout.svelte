@@ -9,9 +9,8 @@
 </script>
 
 <ModeWatcher defaultTheme="dark" />
-<Toaster />
+<Toaster richColors />
 
 <div class="w-screen max-w-full overflow-x-hidden">
-	<NavBar user={data.user} />
 	<slot></slot>
 </div>
