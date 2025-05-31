@@ -3,6 +3,7 @@
 	import { supabase } from '$lib/supabase/client';
 	import { onMount } from 'svelte';
 	import { Filter, Plus } from 'lucide-svelte';
+	import { goto } from '$app/navigation';
 
 	let selectedStatus = '';
 	let selectedDepartment = '';
@@ -41,13 +42,15 @@
 				<h1 class="text-3xl font-bold text-gray-900">Issues Dashboard</h1>
 				<p class="mt-2 text-gray-600">Manage and track all reported issues</p>
 			</div>
-			<a
-				href="/citizen/report"
+			<button
+				on:click={() => {
+					goto(`/citizen/report`);
+				}}
 				class="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700"
 			>
 				<Plus size={20} />
 				Report New Issue
-			</a>
+			</button>
 		</div>
 
 		<!-- Stats Cards -->
@@ -121,11 +124,11 @@
 			</div>
 		</div>
 
-		<!-- Issues List -->
 		<IssueList
 			filterByStatus={selectedStatus || null}
 			filterByDepartment={selectedDepartment || null}
 			limit={20}
+			IssueLink="/dashboard/issues"
 		/>
 	</div>
 </div>

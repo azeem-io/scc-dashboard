@@ -1,7 +1,9 @@
-import type { PageServerLoad } from './$types';
+import type { LayoutServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals: { supabase, user } }) => {
+export const load: LayoutServerLoad = async ({ locals }) => {
 	return {
-		user: user
+		session: locals.session,
+		user: locals.user,
+		profile: locals.profile
 	};
 };

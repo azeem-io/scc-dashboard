@@ -14,7 +14,7 @@
 	$: userRole = profile?.role || '';
 	$: userId = user?.id || '';
 
-	$: console.log('User:', profile, 'User Id:', userId, 'User Role:', userRole);
+	$: console.log('User:', user, 'User Id:', userId, 'User Role:', userRole);
 </script>
 
 <div class="min-h-screen bg-gray-50">

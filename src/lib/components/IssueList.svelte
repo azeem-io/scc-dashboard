@@ -2,11 +2,13 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { Calendar, MapPin, User, AlertCircle } from 'lucide-svelte';
 	import { supabase } from '$lib/supabase/client';
+	import { goto } from '$app/navigation';
 
 	export let filterByUser: string | null = null;
 	export let filterByStatus: string | null = null;
 	export let filterByDepartment: string | null = null;
 	export let limit: number = 10;
+	export let IssueLink: string = '/citizen/my-issues';
 
 	let issues: any[] = [];
 	let loading = true;
@@ -89,6 +91,10 @@
 		}
 	});
 
+	function navigateToIssue(issueId: string) {
+		goto(`/dashboard/issues/${issueId}`);
+	}
+
 	function formatDate(dateString: string) {
 		return new Date(dateString).toLocaleDateString('en-US', {
 			year: 'numeric',
@@ -160,11 +166,11 @@
 							{/if}
 						</div>
 
-						<!-- Actions -->
 						<div class="mt-4 flex gap-2">
 							<a
-								href="/dashboard/issues/{issue.id}"
-								class="text-sm font-medium text-blue-600 hover:text-blue-700"
+								href="{IssueLink}/{issue.id}"
+								data-sveltekit-preload-data="hover"
+								class="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline"
 							>
 								View Details →
 							</a>

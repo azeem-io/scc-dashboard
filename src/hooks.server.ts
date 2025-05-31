@@ -4,6 +4,27 @@ import { sequence } from '@sveltejs/kit/hooks';
 
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 
+// Helper function to get user profile
+async function getUserProfile(supabase: any, userId: string) {
+	try {
+		const { data: profile, error } = await supabase
+			.from('profiles')
+			.select('*')
+			.eq('id', userId)
+			.single();
+
+		if (error) {
+			console.error('Error fetching user profile:', error);
+			return null;
+		}
+
+		return profile;
+	} catch (error) {
+		console.error('Error in getUserProfile:', error);
+		return null;
+	}
+}
+
 const supabase: Handle = async ({ event, resolve }) => {
 	/**
 	 * Creates a Supabase client specific to this server request.
@@ -67,19 +88,52 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	const { session, user } = await event.locals.safeGetSession();
 	event.locals.session = session;
 	event.locals.user = user;
-	// if (user) {
-	// 	event.locals.userProfile = await getUserProfile(event.locals.supabase, user.id);
-	// }
 
+	// Get user profile if user is authenticated
+	if (user) {
+		event.locals.profile = await getUserProfile(event.locals.supabase, user.id);
+	} else {
+		event.locals.profile = null;
+	}
+
+	// Redirect unauthenticated users trying to access protected routes
 	if (!event.locals.session && event.url.pathname.startsWith('/dashboard')) {
 		return redirect(303, `/auth/login?redirectTo=${event.url.pathname + event.url.search}`);
 	}
 
+	// Redirect authenticated users away from auth pages
 	if (
 		event.locals.session &&
 		(event.url.pathname === '/auth/login' || event.url.pathname === '/auth/register')
 	) {
 		return redirect(303, '/dashboard');
+	}
+
+	// Role-based route protection
+	if (event.locals.session && event.locals.profile) {
+		const userRole = event.locals.profile.role;
+		const pathname = event.url.pathname;
+
+		// Admin-only routes
+		if (pathname.startsWith('/dashboard') || pathname.startsWith('/dashboard')) {
+			if (userRole !== 'admin' && userRole !== 'official') {
+				return redirect(303, '/citizen');
+			}
+		}
+
+		// Citizen-only routes
+		if (pathname.startsWith('/citizen') && !pathname.startsWith('/citizen/report')) {
+			if (userRole !== 'citizen') {
+				return redirect(303, '/dashboard');
+			}
+		}
+
+		// Official/Admin routes (dashboard management)
+		// if (pathname.startsWith('/dashboard/issues') && !pathname.includes('/citizen/')) {
+		// 	if (userRole !== 'admin' && userRole !== 'official') {
+		// 		return redirect(303, '/citizen/my-issues');
+		// 	}
+		// }
 	}
 
 	return resolve(event);
