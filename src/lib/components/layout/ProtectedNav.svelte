@@ -57,7 +57,7 @@
 	let notifications: any[] = [];
 	let showNotifications = false;
 
-	// Get current path
+	// Make currentPath reactive to page changes
 	$: currentPath = $page.url.pathname;
 
 	// Determine user role
@@ -65,15 +65,15 @@
 	$: isOfficial = profile?.role === 'official';
 	$: isCitizen = profile?.role === 'citizen' || (!isAdmin && !isOfficial);
 
-	// Check if route is active - improved logic
-	function isActive(path: string): boolean {
+	// Check if route is active - make this reactive to currentPath changes
+	$: isActive = (path: string): boolean => {
 		if (path === '/dashboard') {
 			return currentPath === '/dashboard'; // Exact match for dashboard
 		}
 		return currentPath.startsWith(path);
-	}
+	};
 
-	// Navigation items based on role
+	// Navigation items based on role - make reactive
 	$: navItems = [
 		{
 			href: '/dashboard',
@@ -131,6 +131,46 @@
 			roles: ['admin']
 		}
 	].filter((item) => item.roles.includes(profile?.role || 'citizen'));
+
+	// Create a reactive function to get link classes
+	$: getLinkClasses = (item: any) => {
+		const baseClasses =
+			'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all duration-200';
+
+		if (isActive(item.href)) {
+			return `${baseClasses} border border-blue-200 bg-blue-100 text-blue-700`;
+		} else if (item.highlight) {
+			return `${baseClasses} bg-blue-600 text-white shadow-sm hover:bg-blue-700`;
+		} else {
+			return `${baseClasses} text-gray-700 hover:bg-gray-100 hover:text-blue-600`;
+		}
+	};
+
+	// Mobile link classes
+	$: getMobileLinkClasses = (item: any) => {
+		const baseClasses =
+			'flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200';
+
+		if (isActive(item.href)) {
+			return `${baseClasses} border border-blue-200 bg-blue-100 text-blue-700`;
+		} else if (item.highlight) {
+			return `${baseClasses} bg-blue-600 text-white hover:bg-blue-700`;
+		} else {
+			return `${baseClasses} text-gray-700 hover:bg-gray-100 hover:text-blue-600`;
+		}
+	};
+
+	// Profile link classes
+	$: getProfileLinkClasses = (href: string) => {
+		const baseClasses =
+			'flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200';
+
+		if (isActive(href)) {
+			return `${baseClasses} border border-blue-200 bg-blue-100 text-blue-700`;
+		} else {
+			return `${baseClasses} text-gray-700 hover:bg-gray-100 hover:text-blue-600`;
+		}
+	};
 
 	// Load notifications count
 	onMount(() => {
@@ -225,6 +265,11 @@
 			showNotifications = false;
 		}
 	}
+
+	// Close mobile menu when navigation occurs
+	$: if (currentPath) {
+		isMenuOpen = false;
+	}
 </script>
 
 <svelte:window on:click={handleClickOutside} />
@@ -245,18 +290,10 @@
 				</a>
 			</div>
 
-			<!-- Desktop navigation with consistent highlighting -->
+			<!-- Desktop navigation with reactive highlighting -->
 			<div class="hidden md:flex md:items-center md:space-x-1">
-				{#each navItems as item}
-					<a
-						href={item.href}
-						class="flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all duration-200
-							{isActive(item.href)
-							? 'border border-blue-200 bg-blue-100 text-blue-700'
-							: item.highlight
-								? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
-								: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
-					>
+				{#each navItems as item (item.href)}
+					<a href={item.href} class={getLinkClasses(item)}>
 						<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
 						{item.label}
 					</a>
@@ -408,7 +445,7 @@
 		</div>
 	</div>
 
-	<!-- Mobile menu with consistent highlighting -->
+	<!-- Mobile menu with reactive highlighting -->
 	{#if isMenuOpen}
 		<div class="border-t border-gray-200 md:hidden" transition:fly={{ y: -10, duration: 200 }}>
 			<div class="space-y-1 px-2 pb-3 pt-2">
@@ -438,17 +475,8 @@
 				</div>
 
 				<!-- Navigation items -->
-				{#each navItems as item}
-					<a
-						href={item.href}
-						on:click={() => (isMenuOpen = false)}
-						class="flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200
-							{isActive(item.href)
-							? 'border border-blue-200 bg-blue-100 text-blue-700'
-							: item.highlight
-								? 'bg-blue-600 text-white hover:bg-blue-700'
-								: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
-					>
+				{#each navItems as item (item.href)}
+					<a href={item.href} class={getMobileLinkClasses(item)}>
 						<svelte:component this={item.icon} class="mr-3 h-5 w-5" />
 						{item.label}
 					</a>
@@ -456,14 +484,7 @@
 
 				<!-- Profile and logout for mobile -->
 				<div class="mt-4 border-t border-gray-200 pt-4">
-					<a
-						href="/dashboard/profile"
-						on:click={() => (isMenuOpen = false)}
-						class="flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200
-							{isActive('/dashboard/profile')
-							? 'border border-blue-200 bg-blue-100 text-blue-700'
-							: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
-					>
+					<a href="/dashboard/profile" class={getProfileLinkClasses('/dashboard/profile')}>
 						<User class="mr-3 h-5 w-5" />
 						Your Profile
 					</a>

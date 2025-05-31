@@ -24,7 +24,7 @@
 	class="relative flex h-fit min-h-screen flex-col items-center justify-center gap-24 px-24 py-12 md:flex-row md:py-0"
 >
 	<div class="z-[10] flex flex-1 flex-col items-center">
-		<div class="flex w-[550px] flex-col items-center gap-5">
+		<div class="flex w-[520px] flex-col items-center gap-5 rounded-xl border bg-white py-12">
 			<h1 class=" mb-4 text-4xl font-bold">Sign up to SCC Dashboard</h1>
 			<form method="POST" use:enhance>
 				<div class="mb-4 grid w-[350px] gap-1">
