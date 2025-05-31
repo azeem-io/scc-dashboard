@@ -1,0 +1,9 @@
+import { getRedirectFromUrl } from '$lib/utils/redirect';
+import { redirect, type RequestHandler } from '@sveltejs/kit';
+export const GET: RequestHandler = async ({ url, locals: { supabase } }) => {
+  const code = url.searchParams.get('code');
+  if (code) {
+    await supabase.auth.exchangeCodeForSession(code);
+  }
+  redirect(303, getRedirectFromUrl(url));
+};
