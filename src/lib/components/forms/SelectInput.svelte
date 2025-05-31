@@ -17,12 +17,7 @@
 </script>
 
 <div class="flex flex-col gap-2 {style}">
-	<Input
-		class="input variant-ringed-primary rounded-lg"
-		{placeholder}
-		name={field}
-		bind:value={$value}
-	/>
+	<Input class="input rounded-lg" {placeholder} name={field} bind:value={$value} />
 	{#if $errors}
 		<div class="flex w-full flex-row justify-end text-destructive">
 			<small class="">{$errors?.[0]}</small>

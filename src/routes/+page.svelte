@@ -20,8 +20,6 @@
 	}
 
 	export let data: PageServerData;
-
-	$: console.log(data.tasks);
 </script>
 
 <svelte:head>
@@ -34,7 +32,6 @@
 
 <NavBar user={data.user} />
 
-<!-- 2. Hero Section -->
 <div class="relative bg-gradient-to-b from-sky-50 to-white py-16 sm:py-24">
 	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 		{#if isVisible}
@@ -48,39 +45,25 @@
 						Connect citizens, officials, and administrators in real-time to build a better, more
 						responsive city together.
 					</p>
-					<div class="mt-8 flex flex-col gap-4 sm:flex-row">
-						<a
-							href="/auth/register"
-							class="flex-none rounded-md bg-blue-600 px-6 py-3 text-center text-base font-medium text-white transition-colors hover:bg-blue-700"
-						>
-							Get Started
-						</a>
-						<a
-							href="#features"
-							class="flex-none rounded-md border border-blue-600 bg-white px-6 py-3 text-center text-base font-medium text-blue-600 transition-colors hover:bg-blue-50"
-						>
-							Learn More
-						</a>
-						<div class="flex flex-row gap-6">
-							{#if !data.user}
-								<Button
-									on:click={() => {
-										goto('/auth/login');
-									}}>Login</Button
-								>
-								<Button
-									on:click={() => {
-										goto('/auth/register');
-									}}>Sign up</Button
-								>
-							{:else}
-								<Button
-									on:click={() => {
-										goto('/dashboard');
-									}}>Dashboard</Button
-								>
-							{/if}
-						</div>
+					<div class="mt-8 flex flex-col gap-1.5 sm:flex-row">
+						{#if !data.user}
+							<Button
+								on:click={() => {
+									goto('/auth/register');
+								}}>Get started</Button
+							>
+							<Button
+								on:click={() => {
+									goto('/auth/login');
+								}}>Login</Button
+							>
+						{:else}
+							<Button
+								on:click={() => {
+									goto('/dashboard');
+								}}>Dashboard</Button
+							>
+						{/if}
 					</div>
 				</div>
 				<div class="relative md:w-1/2" in:fly={{ y: 20, duration: 600, delay: 400 }}>

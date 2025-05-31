@@ -19,6 +19,7 @@
 		loading = true;
 		try {
 			await fetch('/auth/logout', { method: 'POST' });
+			invalidateAll();
 			goto('/');
 		} catch (error) {
 			console.error('Logout error:', error);
@@ -62,8 +63,7 @@
 				</a>
 
 				{#if user}
-					<!-- Show logout when logged in -->
-					<Button variant="outline" on:click={handleLogout} class="ml-4">
+					<Button class="ml-4 w-16" variant="outline" on:click={handleLogout}>
 						{#if loading}
 							<Spinner />
 						{:else}
@@ -76,7 +76,7 @@
 						<Button variant="default" class="ml-4 bg-blue-600 hover:bg-blue-700">Sign In</Button>
 					</a>
 					<a href="/auth/register">
-						<Button variant="outline" class="border-blue-600 text-blue-600 hover:bg-blue-50">
+						<Button variant="outline" class="-ml-2 border-blue-600 text-blue-600 hover:bg-blue-50">
 							Register
 						</Button>
 					</a>

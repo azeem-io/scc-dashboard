@@ -42,7 +42,10 @@
 	"dependencies": {
 		"@supabase/supabase-js": "^2.45.4",
 		"bits-ui": "^0.21.16",
+		"chart.js": "^4.4.9",
+		"chartjs-adapter-date-fns": "^3.0.0",
 		"clsx": "^2.1.1",
+		"date-fns": "^4.1.0",
 		"formsnap": "^1.0.1",
 		"leaflet": "^1.9.4",
 		"mode-watcher": "^0.4.1",

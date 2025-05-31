@@ -1,11 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 46 100% 98.9%;
+    --foreground: 46 100% 4.3%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
@@ -48,30 +48,162 @@
     --ring: 224.3 76.3% 48%;
   }
 }
- 
+
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 }
 
+/* Custom Select Styling */
+@layer components {
+  .select-enhanced {
+    @apply relative appearance-none bg-white border border-gray-300 rounded-lg px-4 py-2 pr-10 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+  }
+
+  .select-enhanced:hover {
+    @apply border-gray-400 bg-gray-50;
+  }
+
+  .select-enhanced:focus {
+    @apply outline-none ring-2 ring-blue-500 ring-opacity-20 border-blue-500 bg-white;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .select-enhanced:disabled {
+    @apply bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  /* Small variant */
+  .select-enhanced-sm {
+    @apply select-enhanced px-3 py-1 text-sm;
+    background-size: 1.25em 1.25em;
+    background-position: right 0.375rem center;
+  }
+
+  /* Large variant */
+  .select-enhanced-lg {
+    @apply select-enhanced px-5 py-3 text-lg;
+    background-size: 1.75em 1.75em;
+    background-position: right 0.75rem center;
+  }
+}
+
+/* Global Select Improvements */
+@layer base {
+
+  /* Style all select elements globally */
+  select {
+    @apply bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    appearance: none;
+    padding-right: 2.5rem;
+  }
+
+  select:hover {
+    @apply border-gray-400 bg-gray-50;
+  }
+
+  select:focus {
+    @apply outline-none bg-white;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  select:disabled {
+    @apply bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  /* Style select options */
+  select option {
+    @apply bg-white text-gray-900 py-2 px-4;
+  }
+
+  select option:hover {
+    @apply bg-blue-50;
+  }
+
+  select option:checked {
+    @apply bg-blue-100 text-blue-900;
+  }
+
+  /* Dark mode support */
+  .dark select {
+    @apply bg-gray-800 border-gray-600 text-gray-100;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .dark select:hover {
+    @apply border-gray-500 bg-gray-700;
+  }
+
+  .dark select:focus {
+    @apply bg-gray-800 border-blue-500;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .dark select option {
+    @apply bg-gray-800 text-gray-100;
+  }
+}
+
+/* Enhanced Input Styling */
+@layer components {
+  .input-enhanced {
+    @apply bg-white border border-gray-300 rounded-lg px-4 py-2 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 transition-all duration-200;
+  }
+
+  .input-enhanced:hover {
+    @apply border-gray-400;
+  }
+
+  .input-enhanced:focus {
+    @apply outline-none bg-white;
+  }
+
+  .input-enhanced:disabled {
+    @apply bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200;
+  }
+}
+
+/* Scrollbar Styling */
 :root ::-webkit-scrollbar {
-  width: 5px;
-  height: 10px;
-  background-color: rgba(128, 128, 128, 0);
+  width: 8px;
+  height: 8px;
+  background-color: rgba(128, 128, 128, 0.1);
   border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 :root ::-webkit-scrollbar-thumb {
-  background-color: #e1e1e1c7;
+  background-color: rgba(156, 163, 175, 0.5);
   border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.2s ease;
 }
 
 :root ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(231, 231, 231, 0.8);
+  background-color: rgba(156, 163, 175, 0.8);
+}
+
+:root ::-webkit-scrollbar-track {
+  background-color: rgba(243, 244, 246, 0.5);
+  border-radius: 5px;
+}
+
+/* Focus within improvements */
+@layer utilities {
+  .focus-within-enhanced:focus-within {
+    @apply ring-2 ring-blue-500 ring-opacity-20 border-blue-500;
+  }
 }

@@ -65,10 +65,10 @@
 	$: isOfficial = profile?.role === 'official';
 	$: isCitizen = profile?.role === 'citizen' || (!isAdmin && !isOfficial);
 
-	// Check if route is active
+	// Check if route is active - improved logic
 	function isActive(path: string): boolean {
 		if (path === '/dashboard') {
-			return currentPath === path;
+			return currentPath === '/dashboard'; // Exact match for dashboard
 		}
 		return currentPath.startsWith(path);
 	}
@@ -104,7 +104,13 @@
 			href: '/dashboard/map',
 			label: 'City Map',
 			icon: Map,
-			roles: ['admin', 'official', 'citizen']
+			roles: ['admin', 'official']
+		},
+		{
+			href: '/citizen/map',
+			label: 'City Map',
+			icon: Map,
+			roles: ['citizen']
 		},
 		{
 			href: '/dashboard/analytics',
@@ -113,13 +119,13 @@
 			roles: ['admin', 'official']
 		},
 		{
-			href: '/admin/users',
+			href: '/dashboard/users',
 			label: 'Users',
 			icon: Users,
 			roles: ['admin']
 		},
 		{
-			href: '/admin/settings',
+			href: '/dashboard/settings',
 			label: 'Settings',
 			icon: Settings,
 			roles: ['admin']
@@ -239,18 +245,17 @@
 				</a>
 			</div>
 
-			<!-- Desktop navigation -->
+			<!-- Desktop navigation with consistent highlighting -->
 			<div class="hidden md:flex md:items-center md:space-x-1">
 				{#each navItems as item}
 					<a
 						href={item.href}
-						class="flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all
-                            {isActive(item.href)
-							? 'bg-blue-50 text-blue-700'
-							: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}
-                            {item.highlight
-							? 'ml-2 bg-blue-600 text-white hover:bg-blue-700 hover:text-white'
-							: ''}"
+						class="flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all duration-200
+							{isActive(item.href)
+							? 'border border-blue-200 bg-blue-100 text-blue-700'
+							: item.highlight
+								? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
+								: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
 					>
 						<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
 						{item.label}
@@ -403,7 +408,7 @@
 		</div>
 	</div>
 
-	<!-- Mobile menu -->
+	<!-- Mobile menu with consistent highlighting -->
 	{#if isMenuOpen}
 		<div class="border-t border-gray-200 md:hidden" transition:fly={{ y: -10, duration: 200 }}>
 			<div class="space-y-1 px-2 pb-3 pt-2">
@@ -437,13 +442,12 @@
 					<a
 						href={item.href}
 						on:click={() => (isMenuOpen = false)}
-						class="flex items-center rounded-md px-3 py-2 text-base font-medium transition-all
-                            {isActive(item.href)
-							? 'bg-blue-50 text-blue-700'
-							: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}
-                            {item.highlight
-							? 'bg-blue-600 text-white hover:bg-blue-700 hover:text-white'
-							: ''}"
+						class="flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200
+							{isActive(item.href)
+							? 'border border-blue-200 bg-blue-100 text-blue-700'
+							: item.highlight
+								? 'bg-blue-600 text-white hover:bg-blue-700'
+								: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
 					>
 						<svelte:component this={item.icon} class="mr-3 h-5 w-5" />
 						{item.label}
@@ -455,7 +459,10 @@
 					<a
 						href="/dashboard/profile"
 						on:click={() => (isMenuOpen = false)}
-						class="flex items-center rounded-md px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-blue-600"
+						class="flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200
+							{isActive('/dashboard/profile')
+							? 'border border-blue-200 bg-blue-100 text-blue-700'
+							: 'text-gray-700 hover:bg-gray-100 hover:text-blue-600'}"
 					>
 						<User class="mr-3 h-5 w-5" />
 						Your Profile
@@ -463,7 +470,7 @@
 
 					<button
 						on:click={handleLogout}
-						class="mt-1 flex w-full items-center rounded-md px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-blue-600"
+						class="mt-1 flex w-full items-center rounded-md px-3 py-2 text-base font-medium text-gray-700 transition-all duration-200 hover:bg-gray-100 hover:text-blue-600"
 						disabled={loading}
 					>
 						<LogOut class="mr-3 h-5 w-5" />
