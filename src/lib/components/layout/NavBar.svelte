@@ -41,7 +41,6 @@
 				</a>
 			</div>
 
-			<!-- Desktop navigation -->
 			<div class="hidden items-center space-x-4 md:flex">
 				<a
 					href="#features"
@@ -54,12 +53,6 @@
 					class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600"
 				>
 					User Roles
-				</a>
-				<a
-					href="#how-it-works"
-					class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600"
-				>
-					How It Works
 				</a>
 
 				{#if user}

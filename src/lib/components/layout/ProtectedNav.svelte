@@ -57,23 +57,19 @@
 	let notifications: any[] = [];
 	let showNotifications = false;
 
-	// Make currentPath reactive to page changes
 	$: currentPath = $page.url.pathname;
 
-	// Determine user role
 	$: isAdmin = profile?.role === 'admin';
 	$: isOfficial = profile?.role === 'official';
 	$: isCitizen = profile?.role === 'citizen' || (!isAdmin && !isOfficial);
 
-	// Check if route is active - make this reactive to currentPath changes
 	$: isActive = (path: string): boolean => {
 		if (path === '/dashboard') {
-			return currentPath === '/dashboard'; // Exact match for dashboard
+			return currentPath === '/dashboard';
 		}
 		return currentPath.startsWith(path);
 	};
 
-	// Navigation items based on role - make reactive
 	$: navItems = [
 		{
 			href: '/dashboard',
@@ -123,16 +119,9 @@
 			label: 'Users',
 			icon: Users,
 			roles: ['admin']
-		},
-		{
-			href: '/dashboard/settings',
-			label: 'Settings',
-			icon: Settings,
-			roles: ['admin']
 		}
 	].filter((item) => item.roles.includes(profile?.role || 'citizen'));
 
-	// Create a reactive function to get link classes
 	$: getLinkClasses = (item: any) => {
 		const baseClasses =
 			'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all duration-200';
@@ -146,7 +135,6 @@
 		}
 	};
 
-	// Mobile link classes
 	$: getMobileLinkClasses = (item: any) => {
 		const baseClasses =
 			'flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200';
@@ -160,7 +148,6 @@
 		}
 	};
 
-	// Profile link classes
 	$: getProfileLinkClasses = (href: string) => {
 		const baseClasses =
 			'flex items-center rounded-md px-3 py-2 text-base font-medium transition-all duration-200';
@@ -172,7 +159,6 @@
 		}
 	};
 
-	// Load notifications count
 	onMount(() => {
 		if (user?.id) {
 			loadNotifications();
@@ -201,7 +187,6 @@
 	});
 
 	async function loadNotifications() {
-		// This is a simple example - you'd want to create a proper notifications table
 		let query = supabase
 			.from('issues')
 			.select('*')
@@ -257,7 +242,6 @@
 		}
 	}
 
-	// Close dropdowns when clicking outside
 	function handleClickOutside(event: MouseEvent) {
 		const target = event.target as Element;
 		if (!target.closest('.profile-menu') && !target.closest('.notification-menu')) {
@@ -266,7 +250,6 @@
 		}
 	}
 
-	// Close mobile menu when navigation occurs
 	$: if (currentPath) {
 		isMenuOpen = false;
 	}
@@ -275,10 +258,8 @@
 <svelte:window on:click={handleClickOutside} />
 
 <nav class="sticky top-0 z-[999] border-b border-gray-200 bg-white shadow-sm">
-	<!-- Main navbar -->
 	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 		<div class="flex h-16 items-center justify-between">
-			<!-- Logo and brand -->
 			<div class="flex items-center">
 				<a href="/dashboard" class="group flex flex-shrink-0 items-center">
 					<div
@@ -290,7 +271,6 @@
 				</a>
 			</div>
 
-			<!-- Desktop navigation with reactive highlighting -->
 			<div class="hidden md:flex md:items-center md:space-x-1">
 				{#each navItems as item (item.href)}
 					<a href={item.href} class={getLinkClasses(item)}>
@@ -300,7 +280,6 @@
 				{/each}
 
 				<div class="ml-4 flex items-center space-x-3">
-					<!-- Notifications button -->
 					<div class="notification-menu relative">
 						<button
 							on:click={toggleNotifications}
@@ -351,7 +330,6 @@
 						{/if}
 					</div>
 
-					<!-- Profile dropdown -->
 					<div class="profile-menu relative ml-3">
 						<div>
 							<button

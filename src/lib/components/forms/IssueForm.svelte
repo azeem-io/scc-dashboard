@@ -2,8 +2,9 @@
 	import { message } from 'sveltekit-superforms';
 	import { supabase } from '$lib/supabase/client';
 	import { goto } from '$app/navigation';
-	import { MapPin, Upload, Loader2 } from 'lucide-svelte';
+	import { MapPin, Upload, Loader2, Map } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
+	import { onMount } from 'svelte';
 
 	export let userId: string;
 	export let userRole: string;
@@ -18,6 +19,13 @@
 	let submitting = false;
 	let imageUrl = '';
 	let settingLocation = false;
+	let showMap = false;
+
+	// Map variables
+	let mapContainer: HTMLDivElement;
+	let map: any;
+	let L: any;
+	let currentMarker: any = null;
 
 	const categories = [
 		{ value: 'pothole', label: 'Pothole', icon: '🕳️' },
@@ -27,7 +35,16 @@
 		{ value: 'other', label: 'Other', icon: '📌' }
 	];
 
-	// Get user's current location
+	onMount(async () => {
+		// Import Leaflet when component mounts
+		try {
+			L = await import('leaflet');
+			await import('leaflet/dist/leaflet.css');
+		} catch (error) {
+			console.error('Error loading Leaflet:', error);
+		}
+	});
+
 	function getCurrentLocation() {
 		if (navigator.geolocation) {
 			settingLocation = true;
@@ -37,12 +54,90 @@
 					longitude = position.coords.longitude;
 					locationSet = true;
 					settingLocation = false;
+
+					// Update map if it's visible
+					if (showMap && map) {
+						updateMapMarker();
+					}
 				},
 				(error) => {
-					alert('Unable to get your location. Please enter manually.');
+					settingLocation = false;
+					toast.error('Unable to get your location. Please select on map or enter manually.');
 				}
 			);
 		}
+	}
+
+	function toggleMap() {
+		showMap = !showMap;
+
+		if (showMap && L) {
+			// Initialize map when shown
+			setTimeout(() => {
+				initializeMap();
+			}, 100);
+		}
+	}
+
+	function initializeMap() {
+		if (!mapContainer || !L) return;
+
+		// Default center (you can change this to your city's coordinates)
+		const defaultLat = latitude || 31.5204; // Lahore
+		const defaultLng = longitude || 74.3587;
+
+		// Initialize map
+		map = L.map(mapContainer).setView([defaultLat, defaultLng], 13);
+
+		// Add tile layer
+		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			attribution: '© OpenStreetMap contributors'
+		}).addTo(map);
+
+		// Add marker if location is already set
+		if (locationSet) {
+			updateMapMarker();
+		}
+
+		// Handle map clicks
+		map.on('click', (e: any) => {
+			const { lat, lng } = e.latlng;
+			latitude = lat;
+			longitude = lng;
+			locationSet = true;
+			updateMapMarker();
+		});
+
+		// Force map resize after container is visible
+		setTimeout(() => {
+			map.invalidateSize();
+		}, 200);
+	}
+
+	function updateMapMarker() {
+		if (!map || !L) return;
+
+		// Remove existing marker
+		if (currentMarker) {
+			map.removeLayer(currentMarker);
+		}
+
+		// Add new marker
+		const icon = L.divIcon({
+			html: `<div class="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-full border-2 border-white shadow-lg">
+                 <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                 </svg>
+               </div>`,
+			className: 'custom-marker',
+			iconSize: [32, 32],
+			iconAnchor: [16, 32]
+		});
+
+		currentMarker = L.marker([latitude, longitude], { icon }).addTo(map);
+
+		// Center map on marker
+		map.setView([latitude, longitude], 15);
 	}
 
 	// Handle image upload
@@ -79,7 +174,7 @@
 
 	async function handleSubmit() {
 		if (!title || !description || !locationSet) {
-			alert('Please fill all required fields and set location');
+			toast.error('Please fill all required fields and set location');
 			return;
 		}
 
@@ -107,6 +202,8 @@
 				throw new Error(result.error || 'Error submitting issue');
 			}
 
+			toast.success('Issue submitted successfully!');
+
 			// Navigate based on user role
 			if (userRole === 'citizen') {
 				goto('/citizen/my-issues');
@@ -115,7 +212,7 @@
 			}
 		} catch (error) {
 			const errorMessage = error instanceof Error ? error.message : String(error);
-			toast(`Error submitting issue - ${errorMessage}`);
+			toast.error(`Error submitting issue: ${errorMessage}`);
 			console.error(error);
 		} finally {
 			submitting = false;
@@ -134,7 +231,7 @@
 	}
 </script>
 
-<div class="mx-auto max-w-2xl p-6">
+<div class="mx-auto max-w-4xl p-6">
 	<h2 class="mb-6 text-2xl font-bold">Report an Issue</h2>
 
 	<form on:submit|preventDefault={handleSubmit} class="space-y-6">
@@ -194,38 +291,72 @@
 		<div>
 			<label class="mb-2 block text-sm font-medium text-gray-700"> Location * </label>
 			<div class="space-y-3">
-				<button
-					type="button"
-					on:click={getCurrentLocation}
-					class="relative flex w-full items-center justify-center gap-2 rounded-md bg-gray-100 px-4 py-2 transition-colors hover:bg-gray-200"
-				>
-					{#if settingLocation}
-						<Loader2 class="absolute left-3 animate-spin text-gray-500" size={20} />
-					{/if}
-					<MapPin size={20} />
-					{locationSet ? 'Location Set ✓' : 'Use Current Location'}
-				</button>
+				<!-- Location buttons -->
+				<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+					<button
+						type="button"
+						on:click={getCurrentLocation}
+						disabled={settingLocation}
+						class="flex items-center justify-center gap-2 rounded-md bg-gray-100 px-4 py-2 transition-colors hover:bg-gray-200 disabled:opacity-50"
+					>
+						{#if settingLocation}
+							<Loader2 class="animate-spin text-gray-500" size={20} />
+						{:else}
+							<MapPin size={20} />
+						{/if}
+						{locationSet && !settingLocation ? 'Location Set ✓' : 'Use Current Location'}
+					</button>
 
+					<button
+						type="button"
+						on:click={toggleMap}
+						class="flex items-center justify-center gap-2 rounded-md bg-blue-100 px-4 py-2 transition-colors hover:bg-blue-200"
+					>
+						<Map size={20} />
+						{showMap ? 'Hide Map' : 'Select on Map'}
+					</button>
+				</div>
+
+				<!-- Map Container -->
+				{#if showMap}
+					<div class="rounded-lg border border-gray-300 p-4">
+						<p class="mb-3 text-sm text-gray-600">Click on the map to select a location</p>
+						<div bind:this={mapContainer} class="h-80 w-full rounded-lg"></div>
+					</div>
+				{/if}
+
+				<!-- Location Display -->
 				{#if locationSet}
 					<div class="rounded-md bg-gray-50 p-3 text-sm text-gray-600">
 						📍 Latitude: {latitude.toFixed(6)}, Longitude: {longitude.toFixed(6)}
 					</div>
 				{/if}
 
+				<!-- Manual Coordinate Input -->
 				<div class="grid grid-cols-2 gap-3">
 					<input
 						type="number"
-						step="0.00000000001"
+						step="any"
 						bind:value={latitude}
-						on:input={() => (locationSet = true)}
+						on:input={() => {
+							locationSet = true;
+							if (showMap && map) {
+								updateMapMarker();
+							}
+						}}
 						placeholder="Latitude"
 						class="rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 					<input
 						type="number"
-						step="0.000000000001"
+						step="any"
 						bind:value={longitude}
-						on:input={() => (locationSet = true)}
+						on:input={() => {
+							locationSet = true;
+							if (showMap && map) {
+								updateMapMarker();
+							}
+						}}
 						placeholder="Longitude"
 						class="rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
 					/>
@@ -296,3 +427,18 @@
 		</div>
 	</form>
 </div>
+
+<style>
+	:global(.custom-marker) {
+		background: none !important;
+		border: none !important;
+	}
+
+	:global(.leaflet-popup-content-wrapper) {
+		border-radius: 8px;
+	}
+
+	:global(.leaflet-container) {
+		font-family: inherit;
+	}
+</style>
